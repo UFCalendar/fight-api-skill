@@ -46,7 +46,13 @@ cursor, and never page past what you need.
   `GET /v1/fights/{id}/positions`, `GET /v1/fighters/{idOrSlug}/discipline`,
   `GET /v1/fighters/{idOrSlug}/positions`) and the discipline leaderboards.
   They cover settled UFC bouts only.
-- Everything else, ICS feeds included, is open to any active plan.
+- Official weigh-ins (`GET /v1/events/{idOrSlug}/weigh-ins`,
+  `GET /v1/fights/{id}/weigh-ins`, `GET /v1/fighters/{idOrSlug}/weigh-ins`) and
+  fighter style profiles (`GET /v1/fighters/{idOrSlug}/style`) need **Hobby or
+  above**: Hobby, Pro and Business, not the free plan. The gate is answered
+  before anything is looked up.
+- Everything else, ICS feeds included, is open to every plan, the free plan
+  included.
 - A key below the required tier gets `403 tier_required`.
 
 ## Thin lists, rich details
@@ -71,7 +77,23 @@ That split is deliberate, so plan one detail call per entity you actually need.
   flipped — measured against the last line delivered, so a slow drift arrives
   once; information only, not betting advice), `roster.changed` (a confirmed
   UFC roster move — signed, left the roster, retired, returned — as published
-  by the promotion; `data` is the `/v1/rosters/{org}/moves` row).
+  by the promotion; `data` is the `/v1/rosters/{org}/moves` row),
+  `fight.stats_ready` (every promotion with statistics, once per bout when a
+  settled bout's totals have landed for both corners) and the round-level
+  kinds below.
+- Round-level live events — `event.started`, `fight.started`,
+  `round.started`, `round.ended`, `fight.ended` — fire on UFC cards (Contender
+  Series included) and are pushed within seconds of the official in-fight
+  log, not on the one-minute schedule. Every body carries `occurred_at` (when
+  it happened in the arena) and `unofficial: true`. `round.ended` carries the
+  round's unofficial `stats` per corner (`a` / `b`); `fight.ended` carries
+  `unofficial_result` (`winner`, `winner_fighter_id`, `winner_corner`,
+  `method` as announced, or null while a decision is being read). The official
+  verdict is always `fight.result`. They are retried for a few minutes at
+  most: a round event that could not be delivered within 15 minutes is
+  dropped, never sent late. Order them by `occurred_at`, not by arrival.
+- An endpoint keeps the event list it was created with: to add a newer kind,
+  delete the endpoint and register it again.
 - Roster status is the promotion's own published record: `off_roster` means it
   no longer lists the fighter on its roster and says nothing about why. Never
   describe it as "released" or "cut".

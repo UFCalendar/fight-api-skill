@@ -6,8 +6,10 @@ description: >-
   Data MCP server. Covers "when is the next UFC event", fight schedule and full
   fight cards, fight results JSON, per-round stats, judges scorecards, UFC
   rankings history since 2013, fighter careers and records, consensus odds
-  and line movement for UFC and other promotions, per-country broadcast rights, signed
-  webhooks, and the live fight-night feed (a WebSocket with the round, clock and
+  and line movement for UFC and other promotions, official weigh-ins (who made or
+  missed weight), fighter style profiles (striker, wrestler, grappler),
+  per-country broadcast rights, signed webhooks (round-by-round live events
+  included), and the live fight-night feed (a WebSocket with the round, clock and
   unofficial in-fight stats of UFC cards). Also use when asked to build an MMA app
   or fight calendar, to pick a plan or get an API key, or to connect the
   UFCalendar MCP server (the MMA Fight Data MCP server, UFC data included) to
@@ -20,8 +22,9 @@ A REST + MCP API for **UFC, PFL, OKTAGON, BKFC, RIZIN and KSW**: events, full fi
 cards, results within minutes, per-fight and round-by-round statistics, fighter
 careers across promotions, the judges' scorecards (the official commission
 record), UFC rankings point-in-time since 2013, model win probabilities, the
-UFCalendar consensus odds line, per-country broadcast rights and, on Pro and
-Business, a live fight-night WebSocket for UFC cards.
+UFCalendar consensus odds line, per-country broadcast rights, official
+weigh-ins and fighter style profiles (Hobby and up) and, on Pro and Business,
+a live fight-night WebSocket and round-level webhooks for UFC cards.
 
 Odds are **one anonymised UFCalendar consensus line per corner**: the mean
 across the sportsbooks we track, with `sources` = how many books backed each
@@ -118,12 +121,15 @@ headers, tier gates and webhook signature verification are all there.
 | What happened inside the fight: takedowns, knockdowns, referee stoppages, fouls? | `GET /v1/fights/{id}/timeline` — the official in-fight log of a settled UFC bout, with every confirmed foul (Pro and up) |
 | Where was the fight fought, and who held control? | `GET /v1/fights/{id}/positions` — time at distance / clinch / ground, control by position, per round (Pro and up) |
 | How often does this fighter commit fouls? Where do their fights happen? | `GET /v1/fighters/{id\|slug}/discipline` and `…/positions` (Pro and up) |
+| Did X make weight? Who missed weight on a card? | `GET /v1/events/{id\|slug}/weigh-ins` (the whole card), `GET /v1/fights/{id}/weigh-ins` (one bout), `GET /v1/fighters/{id\|slug}/weigh-ins` (a fighter's history) — official weigh-ins on UFC cards: `weight_lbs`, `limit_lbs`, `missed_weight`, `over_by_lbs` (Hobby and up) |
+| What kind of fighter is X — striker, wrestler, grappler? | `GET /v1/fighters/{id\|slug}/style` — the fighter style profile: `primary_style`, four percentile `scores` (striking, clinch, wrestling, submission), traits and the rates behind them (Hobby and up) |
 | Is this fighter still on the UFC roster? | `roster` on `GET /v1/fighters/{id\|slug}` (`active`, `off_roster` = no longer listed, `retired`; as published by the promotion, every plan); `GET /v1/fighters?org=ufc&roster_status=active` lists them |
 | Who signed with, left or retired from the UFC? | `GET /v1/rosters/ufc/moves` — confirmed roster moves, dated by the window they happened in (Pro and up) |
 | Who is this fighter? | `GET /v1/fighters/{id\|slug}` and `…/history` |
 | Who was ranked #1 in 2016? | `GET /v1/rankings/ufc?date=2016-11-14` (rank 0 = champion) |
 | Where can I watch it in Germany? | `GET /v1/broadcast-rights/ufc?country=DE` |
 | Tell me when the card changes | `POST /v1/webhook-endpoints` (Pro and up) |
+| Push me every round as it happens | `POST /v1/webhook-endpoints` with `fight.started`, `round.started`, `round.ended`, `fight.ended` (UFC cards, unofficial until `fight.result`; Pro and up) |
 | What is happening in the cage RIGHT NOW (round, clock, live stats)? | `GET /v1/events/{id\|slug}/live` (Pro and Business) — or the WebSocket below, which pushes every change |
 
 Full list with every parameter: `references/endpoints.md`.
@@ -147,6 +153,40 @@ answers `403 tier_required` and the socket upgrade is refused. The SDKs wrap it:
 `live_stream()` (Python, `pip install 'ufcalendar[live]'`) and `subscribeLive()`
 (TypeScript). In-fight numbers are **unofficial** — quote the settled result and
 totals from `GET /v1/fights/{id}` and `/stats` once the bout is final.
+
+### Webhooks, round by round (Pro and up)
+
+`POST /v1/webhook-endpoints` registers a signed endpoint for any of twelve
+event kinds: `event.announced`, `event.completed`, `fight.result`,
+`card.changed`, `odds.moved`, `roster.changed`, `fight.stats_ready` (every
+promotion, once per bout when a settled bout's statistics land) and the five
+round-level kinds `event.started`, `fight.started`, `round.started`,
+`round.ended`, `fight.ended`.
+
+The round-level kinds fire on UFC cards (Contender Series included) and are
+pushed within seconds of the official in-fight log. Every body carries
+`occurred_at` and `unofficial: true`. `round.ended` carries the round's
+unofficial stats per corner; `fight.ended` carries `unofficial_result` (the
+winner and method as announced, or null while a decision is being read). The
+official verdict is always `fight.result` — never report a round-level event
+as the final result. Signature verification: `references/conventions.md`.
+
+### Weigh-ins and style profiles (Hobby and up)
+
+- **Weigh-ins** are the official results as published by the promotion, in
+  pounds: UFC cards (Contender Series included) from 2000, near-complete from
+  2006. `missed_weight` applies the one-pound allowance to a non-title bout and
+  none to a title bout; it is null when the bout has no upper limit on record.
+  `data: null` on the fight route means no weight is on record yet — not that
+  the fighter missed. They appear once the promotion publishes them, which can
+  be as late as the day of the card.
+- **A style profile** is UFCalendar's own calculation from per-bout statistics:
+  percentiles against every fighter in the same sport with 3+ bouts with
+  statistics and 15+ minutes of fight time (`data: null` under that sample). It
+  is not a promotion's rating, and it describes how a fighter has fought, not
+  how good they are — never present a score as a ranking.
+- Both need a Hobby, Pro or Business plan; the free plan gets
+  `403 tier_required`.
 
 ## 4. Don'ts
 
@@ -193,7 +233,7 @@ totals from `GET /v1/fights/{id}` and `/stats` once the bout is final.
 
 - **MCP** (`https://api.ufcalendar.com/mcp`) — you are answering a question
   right now, inside an agent, and want tool calls instead of an HTTP client.
-  59 tools; `get_plans`, `list_orgs` and `how_to_connect` need no credential
+  62 tools; `get_plans`, `list_orgs` and `how_to_connect` need no credential
   and cost nothing. 1 tool call = 1 metered request. Setup per client:
   `references/mcp-clients.md`.
 - **REST** — you are writing code in a language with no SDK, or you want the
@@ -219,6 +259,8 @@ totals from `GET /v1/fights/{id}` and `/stats` once the bout is final.
 | What happened inside the fight? Any fouls, point deductions or a disqualification? | `get_fight_timeline` (Pro and up) |
 | Where was it fought — distance, clinch or ground — and who had control? | `get_fight_positions` / `get_fighter_positions` (Pro and up) |
 | How often does X foul, or get fouled? | `get_fighter_discipline` (Pro and up) |
+| Did X make weight? Who missed weight on a card? | `get_event_weigh_ins` (the whole card) / `get_fighter_weigh_ins` (a fighter's history) (Hobby and up) |
+| What kind of fighter is X — striker, wrestler, grappler? | `get_fighter_style` (Hobby and up; UFCalendar's own percentiles, not a ranking) |
 | Who is on the UFC roster? Who just left it? | `search_fighters` with `org: "ufc", roster_status` (every plan); `get_roster`, `get_roster_moves` (Pro and up) |
 | Has UFCalendar written about it? | `search_articles` |
 

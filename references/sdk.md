@@ -41,6 +41,13 @@ the live document of a UFC card (`None` when not live), and
 `api.live_stream("ufc-331")` (`pip install 'ufcalendar[live]'`) yields every
 frame off `wss://live.ufcalendar.com/v1`. In-fight numbers are unofficial.
 
+Weigh-ins and style profiles (Hobby and up, 0.13.0+):
+`api.event_weigh_ins("ufc-207-2016-12-30")`, `api.fight_weigh_ins(23411)`
+(`None` when no weight is on record), `api.fighter_weigh_ins("johny-hendricks")`
+and `api.fighter_style("islam-makhachev")` (`None` under 3 bouts with
+statistics). `ufcalendar.WEBHOOK_EVENTS` lists every webhook kind, the
+round-level ones included (Pro and up).
+
 <https://pypi.org/project/ufcalendar/> · <https://github.com/UFCalendar/ufcalendar-python>
 
 ## TypeScript
@@ -79,6 +86,13 @@ returns the live document of a UFC card (`null` when not live), and
 every frame off `wss://live.ufcalendar.com/v1` and returns an unsubscribe
 function (global `WebSocket` on Node 22+ and browsers; inject `ws` on older
 Node). In-fight numbers are unofficial.
+
+Weigh-ins and style profiles (Hobby and up, 0.13.0+):
+`api.eventWeighIns('ufc-207-2016-12-30')`, `api.fightWeighIns(23411)` (`null`
+when no weight is on record), `api.fighterWeighIns('johny-hendricks')` and
+`api.fighterStyle('islam-makhachev')` (`null` under 3 bouts with statistics).
+`WEBHOOK_EVENTS` lists every webhook kind, and `LiveWebhookEvent` types the
+round-level bodies (Pro and up).
 
 <https://www.npmjs.com/package/@ufcalendar/sdk> · <https://github.com/UFCalendar/ufcalendar-typescript>
 

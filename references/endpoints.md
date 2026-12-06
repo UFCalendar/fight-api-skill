@@ -95,6 +95,13 @@ How the UFCalendar community is picking each bout on one card, from the site's o
 Parameters:
   - `idOrSlug` (path, required) — Numeric id or slug of the event. Stale slugs 308-redirect to the canonical URL.
 
+### GET /v1/events/{idOrSlug}/weigh-ins
+Official weigh-ins for one card (Hobby+)
+The official weigh-in result of every bout on a card, in card order: each bout with weight_class, is_title, any agreed catchweight_lbs, and both corners (fighters[], corner a / b) with the weight the fighter made (weight_lbs), the limit they had to make (limit_lbs: the catchweight when one was agreed, else the top of the division), the allowance on top of it (allowance_lbs: 1 for a non-title bout, 0 for a championship bout; a tournament final such as The Ultimate Fighter or Road to UFC is weighed with the allowance), whether they missed (missed_weight) and by how much (over_by_lbs, measured from the heaviest weight that would have passed: 173.5 at welterweight is 2.5 over 171).
+
+Parameters:
+  - `idOrSlug` (path, required) — Numeric id or slug of the event. Stale slugs 308-redirect to the canonical URL.
+
 ### GET /v1/changes
 Card-change feed across events
 Every card change across the launch promotions (or one of them), newest first — the same audit trail the card.changed webhook delivers, for callers that poll instead.
@@ -246,6 +253,13 @@ Where one settled UFC bout was fought and who held control, from the official fi
 Parameters:
   - `id` (path, required)
 
+### GET /v1/fights/{id}/weigh-ins
+Official weigh-in for one bout (Hobby+)
+Both corners' official weigh-in for one bout: the same object as one row of /v1/events/{idOrSlug}/weigh-ins (weight_lbs, limit_lbs, allowance_lbs, missed_weight, over_by_lbs per corner, plus the bout's weight_class, is_title and catchweight_lbs).
+
+Parameters:
+  - `id` (path, required)
+
 ## Scorecards
 
 ### GET /v1/fights/{id}/scorecards
@@ -383,6 +397,20 @@ Parameters:
 ### GET /v1/fighters/{idOrSlug}/positions
 Career position profile: time by range, control for and against (Pro+)
 Where a fighter's bouts happen, over their career: the share of cage time at distance, in the clinch and on the ground, and who held control in each position — the fighter (for_sec) against their opponents (against_sec).
+
+Parameters:
+  - `idOrSlug` (path, required) — Numeric id or slug of the fighter. Stale slugs 308-redirect to the canonical URL.
+
+### GET /v1/fighters/{idOrSlug}/style
+Style profile: striking, clinch, wrestling, submission percentiles (Hobby+)
+How a fighter fights, scored against the field.
+
+Parameters:
+  - `idOrSlug` (path, required) — Numeric id or slug of the fighter. Stale slugs 308-redirect to the canonical URL.
+
+### GET /v1/fighters/{idOrSlug}/weigh-ins
+Weigh-in history (Hobby+)
+Every official weigh-in on record for one fighter, newest first: date, event, weight_class, is_title, the fighter's corner, the weight they made (weight_lbs), limit_lbs, allowance_lbs, missed_weight, over_by_lbs, and the opponent with their own weight and whether they missed.
 
 Parameters:
   - `idOrSlug` (path, required) — Numeric id or slug of the fighter. Stale slugs 308-redirect to the canonical URL.
