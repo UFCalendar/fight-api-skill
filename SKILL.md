@@ -167,7 +167,7 @@ The round-level kinds fire on UFC cards (Contender Series included) and are
 pushed within seconds of the official in-fight log. Every body carries
 `occurred_at` and `unofficial: true`. `round.ended` carries the round's
 unofficial stats per corner; `fight.ended` carries `unofficial_result` (the
-winner and method as announced, or null while a decision is being read). The
+winner and method as announced, or null when no call was logged within four minutes). The
 official verdict is always `fight.result` — never report a round-level event
 as the final result. Signature verification: `references/conventions.md`.
 

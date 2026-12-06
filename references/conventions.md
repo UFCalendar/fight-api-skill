@@ -88,7 +88,7 @@ That split is deliberate, so plan one detail call per entity you actually need.
   it happened in the arena) and `unofficial: true`. `round.ended` carries the
   round's unofficial `stats` per corner (`a` / `b`); `fight.ended` carries
   `unofficial_result` (`winner`, `winner_fighter_id`, `winner_corner`,
-  `method` as announced, or null while a decision is being read). The official
+  `method` as announced, or null when no call was logged within four minutes). The official
   verdict is always `fight.result`. They are retried for a few minutes at
   most: a round event that could not be delivered within 15 minutes is
   dropped, never sent late. Order them by `occurred_at`, not by arrival.
