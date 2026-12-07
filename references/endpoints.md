@@ -219,7 +219,7 @@ Parameters:
 
 ### GET /v1/fights/{id}
 One bout
-Bout with corners (FighterRef with country_code), sport (bout override, else the org sport), weight_class + division_slug, result (raw method plus method_normalized / finish_detail / finish_position / round / time / time_seconds / referee) and bonus flags, plus a compact event.
+Bout with corners (FighterRef with country_code), sport (bout override, else the org sport), weight_class + division_slug, result (raw method plus method_normalized / finish_detail / finish_position / finish_target / round / time / time_seconds / referee) and bonus flags, plus a compact event.
 
 Parameters:
   - `id` (path, required)
