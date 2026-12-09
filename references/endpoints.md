@@ -97,7 +97,7 @@ Parameters:
 
 ### GET /v1/events/{idOrSlug}/weigh-ins
 Official weigh-ins for one card (Hobby+)
-The official weigh-in result of every bout on a card, in card order: each bout with weight_class, is_title, any agreed catchweight_lbs, and both corners (fighters[], corner a / b) with the weight the fighter made (weight_lbs), the limit they had to make (limit_lbs: the catchweight when one was agreed, else the top of the division), the allowance on top of it (allowance_lbs: 1 for a non-title bout, 0 for a championship bout; a tournament final such as The Ultimate Fighter or Road to UFC is weighed with the allowance), whether they missed (missed_weight) and by how much (over_by_lbs, measured from the heaviest weight that would have passed: 173.5 at welterweight is 2.5 over 171).
+The official weigh-in result of every bout on a card, in card order: each bout with weight_class, is_title, any agreed catchweight_lbs, and both corners (fighters[], corner a / b) with the weight the fighter made (weight_lbs), the limit they had to make when they stepped on the scale (limit_lbs: the agreed catchweight, else the top of the division — and when a bout was rebooked at a catchweight or in a heavier division BECAUSE a fighter missed, that fighter keeps the limit the bout was contracted at, so the miss counts: Khamzat Chimaev's 178.5 at UFC 279 is 7.5 over 171 although the bout went ahead at 180), the allowance on top of it (allowance_lbs: 1 for a non-title bout, 0 for a championship bout; a tournament final such as The Ultimate Fighter or Road to UFC is weighed with the allowance), whether they missed (missed_weight) and by how much (over_by_lbs, measured from the heaviest weight that would have passed: 173.5 at welterweight is 2.5 over 171).
 
 Parameters:
   - `idOrSlug` (path, required) — Numeric id or slug of the event. Stale slugs 308-redirect to the canonical URL.
@@ -342,7 +342,7 @@ Roster search
 Fighters with at least one launch-org fight (~4.5k).
 
 Parameters:
-  - `q` (query)
+  - `q` (query) — Name fragment, accent-insensitive; also matches the nickname and the known alternate spellings in a profile's `aliases`.
   - `org` (query) — one of `ufc`, `pfl`, `oktagon`, `bkfc`, `rizin`, `ksw`
   - `country` (query) — ISO-2 code (`US`, `GE`) or country name; matches either nationality.
   - `roster_status` (query) — one of `active`, `off_roster`, `retired`
@@ -351,7 +351,7 @@ Parameters:
 
 ### GET /v1/fighters/{idOrSlug}
 Fighter profile
-Bio, records, stats, UFCalendar Power Index summary, and CC-licensed images with attribution metadata (displaying the credit is a license requirement).
+Bio (with aliases: other spellings of the name that refer to this fighter, for matching other data sets), records, stats, UFCalendar Power Index summary, and CC-licensed images with attribution metadata (displaying the credit is a license requirement).
 
 Parameters:
   - `idOrSlug` (path, required) — Numeric id or slug of the fighter. Stale slugs 308-redirect to the canonical URL.
